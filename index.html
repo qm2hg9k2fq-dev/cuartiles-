@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Cuartiles - Aprende Estadística</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-title {
+            color: #2c3e50;
+            border-bottom: 2px solid #4b6cb7;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .data-input {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #4b6cb7;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background-color: #4b6cb7;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a5ba0;
+        }
+        
+        .btn-secondary {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-example {
+            background-color: #9b59b6;
+            color: white;
+        }
+        
+        .btn-example:hover {
+            background-color: #8e44ad;
+        }
+        
+        .results {
+            margin-top: 20px;
+        }
+        
+        .step {
+            background-color: #f8f9fa;
+            border-left: 4px solid #4b6cb7;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .step-title {
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .step-number {
+            background-color: #4b6cb7;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .data-display {
+            background-color: #e8f4fc;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        
+        .highlight {
+            background-color: #ffeaa7;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        
+        .quartile-result {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background-color: #f1f8e9;
+            border-left: 4px solid #7cb342;
+        }
+        
+        .quartile-label {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .quartile-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4b6cb7;
+        }
+        
+        .visualization {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .box-plot {
+            width: 100%;
+            height: 100px;
+            background-color: #f5f5f5;
+            position: relative;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        
+        .min-line, .max-line, .median-line {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            width: 2px;
+            background-color: #333;
+        }
+        
+        .box {
+            position: absolute;
+            top: 20px;
+            height: 60px;
+            background-color: rgba(75, 108, 183, 0.3);
+            border: 2px solid #4b6cb7;
+        }
+        
+        .box-label {
+            position: absolute;
+            bottom: -25px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .exercise {
+            background-color: #fff8e1;
+            border-left: 4px solid #ffb300;
+        }
+        
+        .exercise h3 {
+            color: #ff8f00;
+            margin-bottom: 15px;
+        }
+        
+        .exercise-step {
+            background-color: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 3px solid #4b6cb7;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+        }
+        
+        .note {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .formula {
+            font-family: 'Cambria', 'Times New Roman', serif;
+            font-size: 1.2rem;
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Calculadora de Cuartiles Interactiva</h1>
+            <p class="subtitle">Aprende a calcular cuartiles paso a paso con ejercicios prácticos</p>
+        </header>
+        
+        <div class="main-content">
+            <!-- Sección de calculadora -->
+            <div class="card">
+                <h2 class="card-title">Calculadora de Cuartiles</h2>
+                <div class="data-input">
+                    <p>Ingresa tus datos numéricos separados por comas, espacios o saltos de línea:</p>
+                    <textarea id="dataInput" placeholder="Ejemplo: 12, 15, 17, 20, 22, 25, 28, 30, 32, 35"></textarea>
+                    
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="calcularCuartiles()">Calcular Cuartiles</button>
+                        <button class="btn-example" onclick="cargarEjemplo()">Cargar Ejemplo</button>
+                        <button class="btn-secondary" onclick="limpiarDatos()">Limpiar</button>
+                    </div>
+                </div>
+                
+                <div class="results" id="resultsContainer">
+                    <!-- Los resultados se mostrarán aquí -->
+                </div>
+            </div>
+            
+            <!-- Sección de teoría y ejercicios -->
+            <div class="card">
+                <h2 class="card-title">Ejercicio Guiado: Cálculo de Cuartiles</h2>
+                
+                <div class="exercise">
+                    <h3>📝 Ejercicio de Práctica</h3>
+                    <p><strong>Problema:</strong> Calcular los cuartiles Q₁, Q₂ (mediana) y Q₃ para el siguiente conjunto de datos que representa las edades de un grupo de personas:</p>
+                    
+                    <div class="data-display">
+                        <strong>Datos:</strong> 18, 22, 25, 27, 28, 30, 32, 35, 38, 40, 42, 45, 50, 55, 60
+                    </div>
+                    
+                    <div class="exercise-step">
+                        <h4>Paso 1: Ordenar los datos</h4>
+                        <p>Los datos ya están ordenados de menor a mayor:</p>
+                        <div class="data-display">
+                            18, 22, 25, 27, 28, 30, 32, 35, 38, 40, 42, 45, 50, 55, 60
+                        </div>
+                        <p>Número total de datos (n) = <span class="highlight">15</span></p>
+                    </div>
+                    
+                    <div class="exercise-step">
+                        <h4>Paso 2: Calcular la mediana (Q₂)</h4>
+                        <p>La mediana es el valor central cuando los datos están ordenados.</p>
+                        <p>Posición de la mediana = (n + 1) / 2 = (15 + 1) / 2 = <span class="highlight">8</span></p>
+                        <p>El dato en la posición 8 es: <span class="highlight">35</span></p>
+                        <p>✅ <strong>Q₂ (Mediana) = 35</strong></p>
+                    </div>
+                    
+                    <div class="exercise-step">
+                        <h4>Paso 3: Calcular Q₁ (primer cuartil)</h4>
+                        <p>Q₁ es la mediana de la primera mitad de los datos (sin incluir la mediana si n es impar).</p>
+                        <p>Primera mitad: 18, 22, 25, 27, 28, 30, 32</p>
+                        <p>Número de datos en primera mitad = 7</p>
+                        <p>Posición de la mediana en primera mitad = (7 + 1) / 2 = <span class="highlight">4</span></p>
+                        <p>El dato en la posición 4 es: <span class="highlight">27</span></p>
+                        <p>✅ <strong>Q₁ = 27</strong></p>
+                    </div>
+                    
+                    <div class="exercise-step">
+                        <h4>Paso 4: Calcular Q₃ (tercer cuartil)</h4>
+                        <p>Q₃ es la mediana de la segunda mitad de los datos.</p>
+                        <p>Segunda mitad: 38, 40, 42, 45, 50, 55, 60</p>
+                        <p>Número de datos en segunda mitad = 7</p>
+                        <p>Posición de la mediana en segunda mitad = (7 + 1) / 2 = <span class="highlight">4</span></p>
+                        <p>El dato en la posición 4 es: <span class="highlight">45</span></p>
+                        <p>✅ <strong>Q₃ = 45</strong></p>
+                    </div>
+                    
+                    <div class="exercise-step">
+                        <h4>Paso 5: Calcular el Rango Intercuartílico (IQR)</h4>
+                        <p>IQR = Q₃ - Q₁ = 45 - 27 = <span class="highlight">18</span></p>
+                        <p>✅ <strong>IQR = 18</strong></p>
+                    </div>
+                    
+                    <div class="note">
+                        <p><strong>💡 Nota importante:</strong> Existen diferentes métodos para calcular cuartiles cuando la posición no es un número entero. Este ejemplo usa el método de "inclusión de mediana" para conjuntos de datos impares.</p>
+                    </div>
+                    
+                    <button class="btn-example" onclick="cargarEjercicioPractica()">Probar este ejercicio en la calculadora</button>
+                </div>
+                
+                <div class="step">
+                    <h4>📚 ¿Qué son los cuartiles?</h4>
+                    <p>Los cuartiles son medidas de posición que dividen un conjunto de datos ordenados en cuatro partes iguales:</p>
+                    <ul>
+                        <li><strong>Q₁ (Primer cuartil):</strong> Valor por debajo del cual se encuentra el 25% de los datos</li>
+                        <li><strong>Q₂ (Segundo cuartil):</strong> Es la mediana, divide los datos en dos partes iguales (50%)</li>
+                        <li><strong>Q₃ (Tercer cuartil):</strong> Valor por debajo del cual se encuentra el 75% de los datos</li>
+                    </ul>
+                </div>
+                
+                <div class="step">
+                    <h4>🎯 Fórmulas importantes</h4>
+                    <div class="formula">
+                        <p>Posición de Q₁ = (n + 1) × 0.25</p>
+                        <p>Posición de Q₂ = (n + 1) × 0.50</p>
+                        <p>Posición de Q₃ = (n + 1) × 0.75</p>
+                        <p>IQR = Q₃ - Q₁</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Visualización de resultados -->
+        <div class="card">
+            <h2 class="card-title">Visualización: Diagrama de Caja (Box Plot)</h2>
+            <div class="visualization">
+                <p>El diagrama de caja muestra visualmente la distribución de los datos usando los cuartiles:</p>
+                <div class="box-plot" id="boxPlot">
+                    <!-- El diagrama de caja se generará con JavaScript -->
+                </div>
+                <div id="boxPlotLabels"></div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 Calculadora de Cuartiles Interactiva | Herramienta educativa para estadística</p>
+            <p>Recuerda: Los cuartiles son fundamentales para el análisis exploratorio de datos</p>
+        </footer>
+    </div>
+
+    <script>
+        // Función principal para calcular cuartiles
+        function calcularCuartiles() {
+            // Obtener datos del textarea
+            const input = document.getElementById('dataInput').value;
+            
+            // Validar que haya datos
+            if (!input.trim()) {
+                alert('Por favor, ingresa algunos datos numéricos.');
+                return;
+            }
+            
+            // Convertir entrada a array de números
+            let datos = input
+                .replace(/,/g, ' ')  // Reemplazar comas por espacios
+                .split(/\s+/)        // Dividir por uno o más espacios
+                .filter(valor => valor.trim() !== '')  // Eliminar valores vacíos
+                .map(valor => parseFloat(valor))  // Convertir a números
+                .filter(valor => !isNaN(valor));  // Eliminar valores no numéricos
+            
+            // Validar que haya datos válidos
+            if (datos.length === 0) {
+                alert('No se encontraron números válidos. Por favor, ingresa datos numéricos.');
+                return;
+            }
+            
+            if (datos.length < 3) {
+                alert('Se necesitan al menos 3 datos para calcular cuartiles.');
+                return;
+            }
+            
+            // Ordenar datos
+            const datosOrdenados = [...datos].sort((a, b) => a - b);
+            const n = datosOrdenados.length;
+            
+            // Calcular cuartiles usando el método de percentiles
+            const q1 = calcularPercentil(datosOrdenados, 25);
+            const q2 = calcularPercentil(datosOrdenados, 50); // Mediana
+            const q3 = calcularPercentil(datosOrdenados, 75);
+            
+            // Calcular estadísticas adicionales
+            const minimo = Math.min(...datosOrdenados);
+            const maximo = Math.max(...datosOrdenados);
+            const iqr = q3 - q1;
+            const limiteInferior = q1 - 1.5 * iqr;
+            const limiteSuperior = q3 + 1.5 * iqr;
+            
+            // Identificar valores atípicos
+            const valoresAtipicos = datosOrdenados.filter(x => x < limiteInferior || x > limiteSuperior);
+            
+            // Mostrar resultados
+            mostrarResultados({
+                datosOriginales: datos,
+                datosOrdenados: datosOrdenados,
+                n: n,
+                minimo: minimo,
+                maximo: maximo,
+                q1: q1,
+                q2: q2,
+                q3: q3,
+                iqr: iqr,
+                limiteInferior: limiteInferior,
+                limiteSuperior: limiteSuperior,
+                valoresAtipicos: valoresAtipicos
+            });
+            
+            // Dibujar diagrama de caja
+            dibujarBoxPlot(minimo, q1, q2, q3, maximo, valoresAtipicos);
+        }
+        
+        // Función para calcular percentiles (método lineal)
+        function calcularPercentil(datosOrdenados, percentil) {
+            const n = datosOrdenados.length;
+            
+            // Calcular posición
+            let pos = (n - 1) * percentil / 100;
+            
+            // Si la posición es entera, retornar el valor en esa posición
+            if (pos % 1 === 0) {
+                return datosOrdenados[pos];
+            }
+            
+            // Si no es entero, interpolar entre los dos valores más cercanos
+            const posEntera = Math.floor(pos);
+            const decimal = pos - posEntera;
+            
+            const valorInferior = datosOrdenados[posEntera];
+            const valorSuperior = datosOrdenados[posEntera + 1];
+            
+            return valorInferior + decimal * (valorSuperior - valorInferior);
+        }
+        
+        // Función para mostrar resultados en la página
+        function mostrarResultados(resumen) {
+            const container = document.getElementById('resultsContainer');
+            
+            let html = `
+                <div class="step">
+                    <div class="step-title">
+                        <div class="step-number">1</div>
+                        Datos ordenados
+                    </div>
+                    <div class="data-display">${resumen.datosOrdenados.join(', ')}</div>
+                    <p>Número de datos (n): <span class="highlight">${resumen.n}</span></p>
+                </div>
+                
+                <div class="step">
+                    <div class="step-title">
+                        <div class="step-number">2</div>
+                        Cálculo de cuartiles
+                    </div>
+                    
+                    <div class="quartile-result">
+                        <div class="quartile-label">Q₁ (Primer cuartil - 25%)</div>
+                        <div class="quartile-value">${resumen.q1.toFixed(2)}</div>
+                    </div>
+                    
+                    <div class="quartile-result">
+                        <div class="quartile-label">Q₂ (Mediana - 50%)</div>
+                        <div class="quartile-value">${resumen.q2.toFixed(2)}</div>
+                    </div>
+                    
+                    <div class="quartile-result">
+                        <div class="quartile-label">Q₃ (Tercer cuartil - 75%)</div>
+                        <div class="quartile-value">${resumen.q3.toFixed(2)}</div>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-title">
+                        <div class="step-number">3</div>
+                        Rango Intercuartílico (IQR)
+                    </div>
+                    <p>IQR = Q₃ - Q₁ = ${resumen.q3.toFixed(2)} - ${resumen.q1.toFixed(2)} = <span class="highlight">${resumen.iqr.toFixed(2)}</span></p>
+                </div>
+                
+                <div class="step">
+                    <div class="step-title">
+                        <div class="step-number">4</div>
+                        Resumen de 5 números
+                    </div>
+                    <div class="data-display">
+                        <strong>Mínimo:</strong> ${resumen.minimo.toFixed(2)}<br>
+                        <strong>Q₁:</strong> ${resumen.q1.toFixed(2)}<br>
+                        <strong>Mediana (Q₂):</strong> ${resumen.q2.toFixed(2)}<br>
+                        <strong>Q₃:</strong> ${resumen.q3.toFixed(2)}<br>
+                        <strong>Máximo:</strong> ${resumen.maximo.toFixed(2)}
+                    </div>
+                </div>
+            `;
+            
+            // Agregar sección de valores atípicos si existen
+            if (resumen.valoresAtipicos.length > 0) {
+                html += `
+                    <div class="step">
+                        <div class="step-title">
+                            <div class="step-number">5</div>
+                            Valores atípicos detectados
+                        </div>
+                        <p>Límite inferior: ${resumen.limiteInferior.toFixed(2)}</p>
+                        <p>Límite superior: ${resumen.limiteSuperior.toFixed(2)}</p>
+                        <div class="data-display">
+                            <strong>Valores atípicos:</strong> ${resumen.valoresAtipicos.map(v => v.toFixed(2)).join(', ')}
+                        </div>
+                        <p class="note">💡 <strong>Nota:</strong> Los valores atípicos son aquellos que están por debajo de Q₁ - 1.5×IQR o por encima de Q₃ + 1.5×IQR</p>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        // Función para dibujar el diagrama de caja
+        function dibujarBoxPlot(min, q1, q2, q3, max, outliers) {
+            const container = document.getElementById('boxPlot');
+            const labelsContainer = document.getElementById('boxPlotLabels');
+            
+            // Limpiar contenedores
+            container.innerHTML = '';
+            labelsContainer.innerHTML = '';
+            
+            // Calcular dimensiones
+            const containerWidth = container.offsetWidth;
+            const padding = 40;
+            const plotWidth = containerWidth - 2 * padding;
+            
+            // Función para mapear valores a posición horizontal
+            const valorMin = Math.min(min, q1 - 1.5 * (q3 - q1));
+            const valorMax = Math.max(max, q3 + 1.5 * (q3 - q1));
+            const rango = valorMax - valorMin;
+            
+            function valorAPosicion(valor) {
+                return padding + ((valor - valorMin) / rango) * plotWidth;
+            }
+            
+            // Dibujar línea base
+            const baseLine = document.createElement('div');
+            baseLine.style.position = 'absolute';
+            baseLine.style.left = padding + 'px';
+            baseLine.style.right = padding + 'px';
+            baseLine.style.top = '50%';
+            baseLine.style.height = '2px';
+            baseLine.style.backgroundColor = '#333';
+            container.appendChild(baseLine);
+            
+            // Dibujar bigotes (whiskers)
+            const whiskerMin = document.createElement('div');
+            whiskerMin.style.position = 'absolute';
+            whiskerMin.style.left = valorAPosicion(min) + 'px';
+            whiskerMin.style.top = '40%';
+            whiskerMin.style.width = '0';
+            whiskerMin.style.height = '20%';
+            whiskerMin.style.borderLeft = '2px solid #333';
+            container.appendChild(whiskerMin);
+            
+            const whiskerMax = document.createElement('div');
+            whiskerMax.style.position = 'absolute';
+            whiskerMax.style.left = valorAPosicion(max) + 'px';
+            whiskerMax.style.top = '40%';
+            whiskerMax.style.width = '0';
+            whiskerMax.style.height = '20%';
+            whiskerMax.style.borderLeft = '2px solid #333';
+            container.appendChild(whiskerMax);
+            
+            // Dibujar caja (box)
+            const box = document.createElement('div');
+            box.className = 'box';
+            box.style.left = valorAPosicion(q1) + 'px';
+            box.style.width = (valorAPosicion(q3) - valorAPosicion(q1)) + 'px';
+            container.appendChild(box);
+            
+            // Dibujar mediana (línea dentro de la caja)
+            const medianLine = document.createElement('div');
+            medianLine.style.position = 'absolute';
+            medianLine.style.left = valorAPosicion(q2) + 'px';
+            medianLine.style.top = '20px';
+            medianLine.style.height = '60px';
+            medianLine.style.width = '2px';
+            medianLine.style.backgroundColor = '#e53935';
+            container.appendChild(medianLine);
+            
+            // Dibujar líneas verticales para mínimo, Q1, Q3 y máximo
+            const puntos = [
+                { valor: min, nombre: 'Mín', color: '#333' },
+                { valor: q1, nombre: 'Q₁', color: '#4b6cb7' },
+                { valor: q2, nombre: 'Mediana', color: '#e53935' },
+                { valor: q3, nombre: 'Q₃', color: '#4b6cb7' },
+                { valor: max, nombre: 'Máx', color: '#333' }
+            ];
+            
+            puntos.forEach(punto => {
+                // Línea vertical
+                const linea = document.createElement('div');
+                linea.style.position = 'absolute';
+                linea.style.left = valorAPosicion(punto.valor) + 'px';
+                linea.style.top = '30%';
+                linea.style.height = '40%';
+                linea.style.width = '2px';
+                linea.style.backgroundColor = punto.color;
+                container.appendChild(linea);
+                
+                // Etiqueta
+                const label = document.createElement('div');
+                label.className = 'box-label';
+                label.style.left = (valorAPosicion(punto.valor) - 20) + 'px';
+                label.style.width = '40px';
+                label.textContent = `${punto.nombre}: ${punto.valor.toFixed(1)}`;
+                labelsContainer.appendChild(label);
+            });
+            
+            // Dibujar valores atípicos si existen
+            outliers.forEach(outlier => {
+                const outlierDot = document.createElement('div');
+                outlierDot.style.position = 'absolute';
+                outlierDot.style.left = (valorAPosicion(outlier) - 5) + 'px';
+                outlierDot.style.top = '45%';
+                outlierDot.style.width = '10px';
+                outlierDot.style.height = '10px';
+                outlierDot.style.backgroundColor = '#e53935';
+                outlierDot.style.borderRadius = '50%';
+                outlierDot.style.border = '2px solid #b71c1c';
+                container.appendChild(outlierDot);
+            });
+        }
+        
+        // Función para cargar datos de ejemplo
+        function cargarEjemplo() {
+            document.getElementById('dataInput').value = "12, 15, 17, 20, 22, 25, 28, 30, 32, 35";
+            calcularCuartiles();
+        }
+        
+        // Función para cargar el ejercicio de práctica
+        function cargarEjercicioPractica() {
+            document.getElementById('dataInput').value = "18, 22, 25, 27, 28, 30, 32, 35, 38, 40, 42, 45, 50, 55, 60";
+            calcularCuartiles();
+        }
+        
+        // Función para limpiar datos
+        function limpiarDatos() {
+            document.getElementById('dataInput').value = '';
+            document.getElementById('resultsContainer').innerHTML = '<p class="note">Ingresa datos arriba y haz clic en "Calcular Cuartiles" para ver los resultados.</p>';
+            document.getElementById('boxPlot').innerHTML = '';
+            document.getElementById('boxPlotLabels').innerHTML = '';
+        }
+        
+        // Inicializar la página con un ejemplo
+        window.onload = function() {
+            cargarEjemplo();
+        };
+    </script>
+</body>
+</html>
